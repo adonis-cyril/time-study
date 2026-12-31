@@ -11,3 +11,5 @@ daily.py
 verify.py
 .DS_Store
 handoff.py
+!iphone/**/*.shortcut
+iphone/**/tmp*/

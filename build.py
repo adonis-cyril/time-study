@@ -46,13 +46,13 @@ def template(*parts):
     }
 
 
-def sign(name, steps, triggers=()):
+def sign(name, steps, triggers=(), *, questions=()):
     data = {
         "WFWorkflowName": name,
         "WFWorkflowActions": steps,
         "WFWorkflowTypes": [],
         "WFWorkflowInputContentItemClasses": [],
-        "WFWorkflowImportQuestions": [],
+        "WFWorkflowImportQuestions": list(questions),
         "WFWorkflowIcon": {
             "WFWorkflowIconGlyphNumber": 59726,
             "WFWorkflowIconStartColor": 4282601983,
@@ -121,16 +121,12 @@ def gate(value, pattern, steps):
     return [match, first, *steps, last]
 
 
-def study(start, length=7, interval=15, path="Time Study.tsv"):
-    now, stamp = timestamp()
-    days = "|".join((start + timedelta(days=i)).isoformat() for i in range(length))
+def log_activity(stamp, prompt_text, path):
     prompt = action(
         "ask",
         WFInputType="Text",
         WFAllowsMultilineText=False,
-        WFAskActionPrompt=template(
-            "Time Study · ", stamp, f"\nWhat did you do in the last {interval} minutes?"
-        ),
+        WFAskActionPrompt=prompt_text,
         CustomOutputName="Activity",
     )
     clean = action(
@@ -148,5 +144,14 @@ def study(start, length=7, interval=15, path="Time Study.tsv"):
     )
 
     save = gate(clean, r"\S", [line, append(line, path)])
-    ask = [action("nothing"), action("playsound"), prompt, clean, *save]
+    return [action("nothing"), action("playsound"), prompt, clean, *save]
+
+
+def study(start, length=7, interval=15, path="Time Study.tsv"):
+    now, stamp = timestamp()
+    days = "|".join((start + timedelta(days=i)).isoformat() for i in range(length))
+    prompt = template(
+        "Time Study · ", stamp, f"\nWhat did you do in the last {interval} minutes?"
+    )
+    ask = log_activity(stamp, prompt, path)
     return [now, stamp, *gate(stamp, "^(?:" + days + ") ", ask), action("nothing")]
