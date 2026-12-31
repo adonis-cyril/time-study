@@ -1,0 +1,8 @@
+# Time Study setup
+
+1. Ask for the local timezone, start date, inclusive end date or duration, waking window, and interval if missing. Use the command in README with --dry-run. Read dist/preview.txt. The first alert follows one complete interval. The final alert falls at the chosen end time.
+2. Run python3 -m unittest and build without --dry-run. Compare dist/schedule.txt against the preview. Install only signed files from this build. Check the existing library for name collisions. Replacing a shortcut can reset switches. Preserve the working schedule until the replacement is tested.
+3. On macOS, open each signed shortcut and choose Add Shortcut. Wait for iCloud sync. Verify all three names on the actual iPhone. Use iPhone Mirroring only when authorized. Stop if the owner starts using the phone. Never write to the Shortcuts database.
+4. On iPhone open Shortcuts → Library → Automation. Enable only rows labelled Time Study Daily. Compare every time against schedule.txt. Check the Turned Off filter for omissions and restore the prior filter. Leave Mac triggers disabled. Do not enable unrelated rows or assume a synced trigger is enabled.
+5. With permission, test a scheduled interval on an unlocked phone. Verify the timestamp and answer on the Mac after sync. Test Cancel, blank input, and Resume on the same day. Quit Mirroring for the locked test and ask the owner what arrived. Report what was actually observed. A powered-off phone cannot prompt.
+6. Keep logs private. Remove only synthetic test rows and temporary shortcuts you created. At the end, preserve answers and remove Daily with the owner's agreement. The date guard stops prompting but leaves the scheduled invocations registered.

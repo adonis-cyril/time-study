@@ -1,0 +1,13 @@
+*.txt
+*.tsv
+*.shortcut
+__pycache__/
+.ruff_cache/
+dist/
+keys.json
+triggers.json
+check.py
+daily.py
+verify.py
+.DS_Store
+handoff.py
