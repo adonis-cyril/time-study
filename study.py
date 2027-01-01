@@ -24,6 +24,14 @@ def parse(args=None):
     p.add_argument("--from-time", type=time.fromisoformat, default=time(6))
     p.add_argument("--until", type=time.fromisoformat, default=time(19))
     p.add_argument("--timezone", required=True)
+    p.add_argument(
+        "--pause",
+        type=int,
+        choices=range(61),
+        metavar="SECONDS",
+        default=0,
+        help="wait between the sound and the question, 0 to 60 (default: 0)",
+    )
     p.add_argument("--dry-run", action="store_true")
     opts = p.parse_args(args)
     if opts.end is not None:
@@ -66,6 +74,7 @@ def plan(o):
             [
                 f"{o.start} through {final} ({o.timezone})",
                 f"{len(o.times)} daily, {len(o.times) * o.days} total",
+                f"Pause after the sound: {o.pause} seconds",
                 *[t.strftime("%H:%M") for t in o.times],
             ]
         )
@@ -87,7 +96,7 @@ def generate(o):
         sign("Time Study", study(o.start, o.days, o.interval))
         sign(
             "Time Study Daily",
-            study(o.start, o.days, o.interval, "Time Study iPhone.txt"),
+            study(o.start, o.days, o.interval, "Time Study iPhone.txt", o.pause),
             [trigger(t) for t in o.times],
         )
         sign("Time Study Resume",recovery(o))

@@ -10,6 +10,7 @@ from build import action, gate, log_activity, ref, sign, template, timestamp, ui
 from schedule import trigger
 
 INTERVALS = (15, 20, 25, 30, 60)
+PAUSES = (0, 5)
 NAME = "Time Study"
 RESUME = "Time Study Resume"
 SCREENSHOT = (
@@ -62,7 +63,7 @@ def compare(today, condition, bound, steps):
     return [first, *steps, action("conditional", GroupingIdentifier=group, WFControlFlowMode=2)]
 
 
-def universal(interval):
+def universal(interval, pause=0):
     """Return the native actions and their index-based import questions."""
     start = action("gettext", WFTextActionText="", CustomOutputName="First day")
     end = action("gettext", WFTextActionText="", CustomOutputName="Last day")
@@ -84,7 +85,10 @@ def universal(interval):
     start_digits, lower = date_number(start, "Start")
     end_digits, upper = date_number(end, "End")
     ask = log_activity(
-        stamp, f"What did you do in the last {interval} minutes?", "Time Study iPhone.txt"
+        stamp,
+        f"What did you do in the last {interval} minutes?",
+        "Time Study iPhone.txt",
+        pause,
     )
     inside = compare(today, AT_LEAST, lower, compare(today, AT_MOST, upper, ask))
     checked = [now, stamp, local_day, today, start_digits, lower, end_digits, upper, *inside]
@@ -143,9 +147,9 @@ def publish(folder, name, *build, **extra):
         return Path(file).replace(out / file)
 
 
-def generate(interval=15):
-    steps, questions = universal(interval)
-    folder = f"iphone/{interval}-minutes"
+def generate(interval=15, pause=0):
+    steps, questions = universal(interval, pause)
+    folder = f"iphone/{interval}-minutes" + (f"-{pause}-second-pause" if pause else "")
     return publish(folder, NAME, steps, triggers(interval), questions=questions)
 
 
@@ -156,6 +160,7 @@ def generate_resume():
 if __name__ == "__main__":
     minutes = [int(arg) for arg in sys.argv[1:]]
     for interval in minutes or INTERVALS:
-        print(generate(interval))
+        for pause in PAUSES:
+            print(generate(interval, pause))
     if not minutes:
         print(generate_resume())

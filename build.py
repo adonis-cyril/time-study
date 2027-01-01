@@ -121,7 +121,7 @@ def gate(value, pattern, steps):
     return [match, first, *steps, last]
 
 
-def log_activity(stamp, prompt_text, path):
+def log_activity(stamp, prompt_text, path, pause=0):
     prompt = action(
         "ask",
         WFInputType="Text",
@@ -144,14 +144,16 @@ def log_activity(stamp, prompt_text, path):
     )
 
     save = gate(clean, r"\S", [line, append(line, path)])
-    return [action("nothing"), action("playsound"), prompt, clean, *save]
+    # Waking a locked iPhone with the side button dismisses a prompt that is already open.
+    wait = [action("delay", WFDelayTime=pause)] if pause else []
+    return [action("nothing"), action("playsound"), *wait, prompt, clean, *save]
 
 
-def study(start, length=7, interval=15, path="Time Study.tsv"):
+def study(start, length=7, interval=15, path="Time Study.tsv", pause=0):
     now, stamp = timestamp()
     days = "|".join((start + timedelta(days=i)).isoformat() for i in range(length))
     prompt = template(
         "Time Study · ", stamp, f"\nWhat did you do in the last {interval} minutes?"
     )
-    ask = log_activity(stamp, prompt, path)
+    ask = log_activity(stamp, prompt, path, pause)
     return [now, stamp, *gate(stamp, "^(?:" + days + ") ", ask), action("nothing")]

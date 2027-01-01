@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from uuid import UUID
 
-from universal import INTERVALS, generate, resume, triggers
+from universal import INTERVALS, generate, resume, triggers, universal
 
 
 def links(value):
@@ -144,6 +144,19 @@ class UniversalTests(unittest.TestCase):
             self.assertEqual(
                 next(links(self.named[name]["WFNumberActionNumber"]))["OutputName"], source
             )
+
+    def test_optional_pause_sits_between_sound_and_question(self):
+        def kinds(pause):
+            steps, _ = universal(15, pause)
+            return [s["WFWorkflowActionIdentifier"].split(".")[-1] for s in steps], steps
+
+        plain, _ = kinds(0)
+        self.assertNotIn("delay", plain)
+        paused, steps = kinds(5)
+        i = paused.index("delay")
+        self.assertEqual(paused[i - 1 : i + 2], ["playsound", "delay", "ask"])
+        self.assertEqual(steps[i]["WFWorkflowActionParameters"]["WFDelayTime"], 5)
+        self.assertEqual(paused[:i] + paused[i + 1 :], plain)
 
     def test_inclusive_date_guards(self):
         stack = []

@@ -4,12 +4,15 @@ Time Study generates native Apple Shortcuts for interval time logging across iPh
 
 ## iPhone only, no Mac needed
 
-1. On your iPhone, open one of these links in Safari and add the shortcut. Choose how often you want to be asked.
-   - [Every 15 minutes](https://github.com/adonis-cyril/time-study/raw/main/iphone/15-minutes/Time%20Study.shortcut)
-   - [Every 20 minutes](https://github.com/adonis-cyril/time-study/raw/main/iphone/20-minutes/Time%20Study.shortcut)
-   - [Every 25 minutes](https://github.com/adonis-cyril/time-study/raw/main/iphone/25-minutes/Time%20Study.shortcut)
-   - [Every 30 minutes](https://github.com/adonis-cyril/time-study/raw/main/iphone/30-minutes/Time%20Study.shortcut)
-   - [Every 60 minutes](https://github.com/adonis-cyril/time-study/raw/main/iphone/60-minutes/Time%20Study.shortcut)
+1. On your iPhone, open one of these links in Safari and add the shortcut. Choose how often you want to be asked, and whether you want a 5-second pause before the question. [Which one should I pick?](#choose-when-the-question-appears)
+
+   | Ask me every | Question right away | Question after 5 seconds |
+   | --- | --- | --- |
+   | 15 minutes | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/15-minutes/Time%20Study.shortcut) | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/15-minutes-5-second-pause/Time%20Study.shortcut) |
+   | 20 minutes | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/20-minutes/Time%20Study.shortcut) | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/20-minutes-5-second-pause/Time%20Study.shortcut) |
+   | 25 minutes | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/25-minutes/Time%20Study.shortcut) | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/25-minutes-5-second-pause/Time%20Study.shortcut) |
+   | 30 minutes | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/30-minutes/Time%20Study.shortcut) | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/30-minutes-5-second-pause/Time%20Study.shortcut) |
+   | 60 minutes | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/60-minutes/Time%20Study.shortcut) | [Add](https://github.com/adonis-cyril/time-study/raw/main/iphone/60-minutes-5-second-pause/Time%20Study.shortcut) |
 2. Enter your first and last study day when Shortcuts asks. Type each date as `YYYY-MM-DD`.
 3. Take a screenshot of the third setup screen. It holds the last step.
 4. Open **Shortcuts -> Automation**, filter by **Turned Off**, and turn on the Time Study times for the hours you are awake. Apple leaves every imported time off until you do this.
@@ -20,6 +23,17 @@ Your answers save in the Files app at **iCloud Drive -> Shortcuts -> Time Study 
 These files cover a full day in every timezone, so the list also shows times when you are asleep. Leave those off. The 25-minute version restarts once a day at midnight UTC, which makes one gap 15 minutes long. A date typed in another format keeps the shortcut silent, so add it again if you mistype one.
 
 The Mac setup below also creates shortcuts named Time Study and Time Study Resume. Use one setup or the other.
+
+## Choose when the question appears
+
+Both versions play a sound at each interval. They differ in what happens next.
+
+- **Right away.** The question opens with the sound. Choose this if the question shows up on your lock screen and you can answer it there.
+- **After 5 seconds.** The sound plays first and the question opens 5 seconds later, so you have time to wake and unlock your iPhone. Choose this if the question disappears when you press the side button.
+
+The author uses the 5-second pause on an iPhone 17 Pro Max. With Tap to Wake and Raise to Wake turned off, pressing the side button to wake the screen kept dismissing the question.
+
+Not sure? Start with the right-away version and test it once with your phone locked. To add the pause later, open the shortcut in the Shortcuts app, add a **Wait** action, drag it directly below **Play Sound**, and set it to 5 seconds. Your times stay as they are.
 
 ## Easiest setup with a local AI agent
 
@@ -35,6 +49,7 @@ Start date: 2027-02-01
 Duration: 7 days
 Waking window: 06:00 to 19:00
 Interval: 15 minutes
+Pause before the question: 5 seconds
 Timezone: Asia/Dubai
 Use iPhone Mirroring to enable the Time Study Daily triggers on my iPhone after syncing.
 ```
@@ -56,7 +71,7 @@ Run `study.py` on macOS to build and sign your shortcuts.
 python3 study.py --start 2027-02-01 --days 7 --from-time 06:00 --until 19:00 --interval 15 --timezone Asia/Dubai
 ```
 
-Pass `--days` for a length in days, or pass an inclusive `--end` date (`--end 2027-02-07`). `--from-time` defaults to `06:00`, `--until` defaults to `19:00`, and `--interval` defaults to `15`. Add `--dry-run` to write `dist/preview.txt` and skip signing without touching existing signed files.
+Pass `--days` for a length in days, or pass an inclusive `--end` date (`--end 2027-02-07`). `--from-time` defaults to `06:00`, `--until` defaults to `19:00`, and `--interval` defaults to `15`. `--pause 5` waits 5 seconds between the sound and the question on the iPhone, and the default is no pause. Add `--dry-run` to write `dist/preview.txt` and skip signing without touching existing signed files.
 
 Overnight windows, partial final intervals, and DST transition hours (ambiguous or missing local times) are rejected.
 
@@ -77,7 +92,7 @@ Run `Time Study` manually on your Mac whenever you want to log from the keyboard
 
 ## Behavior and limits
 
-- `Time Study Daily` plays a sound and then opens Ask for Input.
+- `Time Study Daily` plays a sound and then opens Ask for Input, after the pause if you chose one.
 - The schedule uses the device clock. Keep both devices in the selected timezone.
 - Prompt delivery has no guarantee when the iPhone is locked, and prompts cannot run when the phone is powered off.
 - There is no automatic cross-device handoff. Dismiss the phone prompt if you already logged that interval on your Mac.
@@ -107,4 +122,4 @@ See [AGENTS.md](AGENTS.md) for automated setup agent instructions.
 
 ## Build the iPhone-only files
 
-Run `python3 universal.py` on a Mac to sign every interval and the Resume shortcut into `iphone/`. Pass minutes, such as `python3 universal.py 20`, to sign one.
+Run `python3 universal.py` on a Mac to sign every interval, with and without the 5-second pause, and the Resume shortcut into `iphone/`. Pass minutes, such as `python3 universal.py 20`, to sign both versions of one interval.
